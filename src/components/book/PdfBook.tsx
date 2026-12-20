@@ -283,10 +283,8 @@ const FlipBookView = ({
         numPages={numPages}
         canPrev={firstVisible > 0}
         canNext={lastVisible < numPages - 1}
-        onFirst={() => onPageChange(1)}
         onPrev={() => runOnPageFlip(handleRef.current, (api) => api.flipPrev('top'))}
         onNext={() => runOnPageFlip(handleRef.current, (api) => api.flipNext('top'))}
-        onLast={() => onPageChange(numPages)}
         onJump={(target) => onPageChange(clampPage(target, numPages))}
         isFullscreen={isFullscreen}
         onToggleFullscreen={onToggleFullscreen}

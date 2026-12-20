@@ -1,7 +1,5 @@
-import FirstPageIcon from '@mui/icons-material/FirstPage'
 import FullscreenIcon from '@mui/icons-material/Fullscreen'
 import FullscreenExitIcon from '@mui/icons-material/FullscreenExit'
-import LastPageIcon from '@mui/icons-material/LastPage'
 import NavigateBeforeIcon from '@mui/icons-material/NavigateBefore'
 import NavigateNextIcon from '@mui/icons-material/NavigateNext'
 import { Box, Divider, IconButton, InputBase, Paper, Tooltip, Typography } from '@mui/material'
@@ -68,10 +66,8 @@ interface BookControlsProps {
   numPages: number
   canPrev: boolean
   canNext: boolean
-  onFirst: () => void
   onPrev: () => void
   onNext: () => void
-  onLast: () => void
   onJump: (page: number) => void
   isFullscreen: boolean
   onToggleFullscreen: () => void
@@ -82,10 +78,8 @@ export const BookControls = ({
   numPages,
   canPrev,
   canNext,
-  onFirst,
   onPrev,
   onNext,
-  onLast,
   onJump,
   isFullscreen,
   onToggleFullscreen,
@@ -103,9 +97,6 @@ export const BookControls = ({
       borderRadius: 999,
     }}
   >
-    <ControlButton title="First page" disabled={!canPrev} onClick={onFirst}>
-      <FirstPageIcon />
-    </ControlButton>
     <ControlButton title="Previous page (←)" disabled={!canPrev} onClick={onPrev}>
       <NavigateBeforeIcon />
     </ControlButton>
@@ -117,9 +108,6 @@ export const BookControls = ({
     </Typography>
     <ControlButton title="Next page (→)" disabled={!canNext} onClick={onNext}>
       <NavigateNextIcon />
-    </ControlButton>
-    <ControlButton title="Last page" disabled={!canNext} onClick={onLast}>
-      <LastPageIcon />
     </ControlButton>
     <Divider orientation="vertical" flexItem sx={{ mx: 0.5, display: { xs: 'none', sm: 'block' } }} />
     <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
