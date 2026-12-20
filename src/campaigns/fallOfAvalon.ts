@@ -1,0 +1,266 @@
+import { placeholderChapter } from './chapters'
+import { MAP_CARD_HEIGHT, MAP_CARD_WIDTH } from './mapCards'
+import { verseRangeEntries } from './journal'
+import { createLocationFactory, gridLayout, locationEntries } from './locationData'
+import { placeholderCharacters } from './placeholder'
+import type { Campaign, CampaignJournal, CampaignMap, ChapterCard, SecretChapter, VerseRange } from './types'
+import { assetUrl } from '../utils/assetUrl'
+
+const MAP_COLUMNS = 8
+
+const LOCATION_PAGES: Record<string, number> = {
+  101: 6,
+  102: 8,
+  103: 10,
+  104: 12,
+  105: 14,
+  106: 16,
+  107: 18,
+  108: 20,
+  109: 21,
+  110: 24,
+  111: 25,
+  112: 27,
+  113: 29,
+  114: 31,
+  115: 34,
+  116: 36,
+  117: 40,
+  118: 44,
+  119: 46,
+  120: 48,
+  121: 51,
+  122: 54,
+  123: 57,
+  125: 58,
+  126: 59,
+  131: 61,
+  132: 66,
+  133: 69,
+  134: 72,
+  135: 75,
+  136: 77,
+  137: 79,
+  138: 81,
+  139: 83,
+  140: 85,
+  141: 88,
+  142: 91,
+  147: 93,
+  148: 94,
+  149: 96,
+  150: 98,
+  151: 101,
+  152: 103,
+  153: 106,
+  154: 110,
+  155: 112,
+  156: 114,
+  157: 116,
+  158: 118,
+  160: 121,
+  161: 125,
+  162: 128,
+  165: 130,
+  170: 131,
+  180: 132,
+  185: 134,
+  190: 136,
+  195: 140,
+  199: 144,
+}
+
+const LOCATION_NAMES: Record<string, string> = {
+  101: 'Cuanacht Farmhold',
+  102: 'Hunters’ Grove',
+  103: 'Warrior Fair',
+  104: 'Charred Conclave',
+  105: 'Forlorn Swords',
+  106: 'Fore-dweller Mounds',
+  107: 'Whitening',
+  108: 'Grubwood',
+  109: 'Island Asylum',
+  110: 'Haunted Grubwood',
+  111: 'Underwall',
+  112: 'Bloodied Glen',
+  113: 'Mirror Lake',
+  114: 'Tangleroot',
+  115: 'Titans’ Steps',
+  116: 'Farshire',
+  117: 'First Farmhold',
+  118: 'Stampede',
+  119: 'Derelict Fleet',
+  120: 'Horns of South',
+  121: 'Broken Cuanacht',
+  122: 'Drained Lake',
+  123: 'Sunken Mounds',
+  125: 'Titans’ Steps',
+  126: 'Collapsed Dolmen',
+  131: 'Timberwall',
+  132: 'Serene Visage',
+  133: 'Moonring',
+  134: 'Falfuar',
+  135: 'Bundorca',
+  136: 'Broch Cruach',
+  137: 'Conquered Timberwall',
+  138: 'Plagued Borough',
+  139: 'Devastation',
+  140: 'Dark Morass',
+  141: 'Wyrdedge',
+  142: 'Quiet Borough',
+  147: 'Abandoned Falfuar',
+  148: 'Faldorca',
+  149: 'Broken Broch',
+  150: 'Valley of Guardians',
+  151: 'Longbarrow',
+  152: 'Halfway',
+  153: 'Fernsea',
+  154: 'Tombs of the Order',
+  155: 'Forest of Whispers',
+  156: 'Riverfall',
+  157: 'Shimmering Flats',
+  158: 'Halfway Meeting',
+  160: 'Crow’s Nest',
+  161: 'Farpoint',
+  162: 'Corbenic',
+  165: 'Razed Nest',
+  170: 'Farpoint Refuge',
+  180: 'Orrin’s Resolve',
+  185: 'Heart of Tuathan',
+  190: 'Kamelot',
+  195: 'Besieged Kamelot',
+  199: 'Tuathan',
+}
+
+const ALTERNATIVES: Record<string, string[]> = {
+  115: ['125'],
+  134: ['147'],
+  135: ['148'],
+}
+
+const SECRET_VERSES: VerseRange[] = [
+  { from: 1, to: 9, page: 155 },
+  { from: 13, to: 35, page: 156 },
+  { from: 36, to: 66, page: 157 },
+  { from: 67, to: 112, page: 158 },
+  { from: 113, to: 123, page: 159 },
+  { from: 124, to: 147, page: 160 },
+  { from: 154, to: 164, page: 161 },
+  { from: 166, to: 176, page: 162 },
+  { from: 181, to: 215, page: 163 },
+  { from: 218, to: 235, page: 164 },
+  { from: 236, to: 248, page: 165 },
+  { from: 250, to: 264, page: 166 },
+  { from: 265, to: 281, page: 167 },
+  { from: 283, to: 306, page: 168 },
+  { from: 308, to: 321, page: 169 },
+  { from: 325, to: 336, page: 170 },
+  { from: 337, to: 344, page: 171 },
+  { from: 345, to: 366, page: 172 },
+  { from: 377, to: 405, page: 173 },
+  { from: 410, to: 414, page: 174 },
+  { from: 415, to: 423, page: 175 },
+  { from: 427, to: 439, page: 176 },
+  { from: 440, to: 444, page: 177 },
+  { from: 446, to: 463, page: 178 },
+  { from: 466, to: 481, page: 179 },
+  { from: 482, to: 494, page: 180 },
+  { from: 500, to: 507, page: 181 },
+  { from: 508, to: 523, page: 182 },
+  { from: 524, to: 541, page: 183 },
+  { from: 550, to: 571, page: 184 },
+  { from: 605, to: 609, page: 185 },
+  { from: 610, to: 651, page: 186 },
+  { from: 652, to: 696, page: 187 },
+  { from: 700, to: 713, page: 188 },
+  { from: 715, to: 720, page: 190 },
+  { from: 725, to: 750, page: 191 },
+  { from: 753, to: 756, page: 192 },
+  { from: 760, to: 760, page: 193 },
+  { from: 765, to: 780, page: 194 },
+  { from: 801, to: 801, page: 195 },
+]
+
+const location = createLocationFactory('fall-of-avalon', LOCATION_NAMES, LOCATION_PAGES)
+
+const JOURNAL: CampaignJournal = {
+  file: assetUrl('campaigns/fall-of-avalon/journal.pdf'),
+  sections: {
+    rules: {
+      startPage: 1,
+      entries: [
+        { label: 'Cover', page: 1 },
+        { label: 'Using the journal', page: 3 },
+        { label: 'Encounters', page: 5 },
+        { label: 'Tutorial', page: 196 },
+      ],
+      extraRanges: [{ from: 196, to: 199 }],
+    },
+    locations: {
+      startPage: 6,
+      entries: locationEntries(LOCATION_PAGES),
+    },
+    bos: {
+      startPage: 153,
+      entries: verseRangeEntries(SECRET_VERSES),
+    },
+  },
+  secretVerses: SECRET_VERSES,
+}
+
+const MAP: CampaignMap = {
+  cardWidth: MAP_CARD_WIDTH,
+  cardHeight: MAP_CARD_HEIGHT,
+  locations: gridLayout(Object.keys(LOCATION_PAGES), MAP_COLUMNS, ALTERNATIVES, location),
+}
+
+const FOREVER_AUTUMN_DIR = assetUrl('campaigns/fall-of-avalon/chapters/forever-autumn')
+
+const FOREVER_AUTUMN_TITLES: [number, string][] = [
+  [2, 'Famine Strikes Cuanacht'],
+  [3, 'To Glumfair'],
+  [4, 'Raided Glumfair'],
+  [5, 'Investigation'],
+  [6, 'Glumfair Rebuilt'],
+  [7, 'Truth?'],
+  [8, 'Punishment'],
+  [9, 'Yes, She Was Here'],
+  [10, 'Inquisition'],
+]
+
+const foreverAutumnCards: ChapterCard[] = [
+  { id: 'fa-rules', label: 'Forever Autumn Rules', shortLabel: 'Rules', image: `${FOREVER_AUTUMN_DIR}/rules.webp` },
+  ...FOREVER_AUTUMN_TITLES.map(([number, title]) => ({
+    id: `fa-${number}`,
+    label: `FA ${number} · ${title}`,
+    shortLabel: String(number),
+    image: `${FOREVER_AUTUMN_DIR}/fa-${String(number).padStart(2, '0')}.webp`,
+  })),
+]
+
+const foreverAutumn: SecretChapter = {
+  id: 'forever-autumn',
+  title: 'Forever Autumn',
+  cards: foreverAutumnCards,
+  availableFrom: ['4A', '4B'],
+  hiddenFrom: '8',
+}
+
+const MAIN_CHAPTER_IDS = ['1', '2', '3', '4A', '4B', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15']
+
+export const fallOfAvalon: Campaign = {
+  id: 'fall-of-avalon',
+  order: 1,
+  title: 'The Fall of Avalon',
+  kind: 'Core campaign',
+  description: 'Where it all begins: the Menhirs fade and the Wyrdness creeps across Avalon.',
+  cover: assetUrl('images/covers/fall-of-avalon.jpg'),
+  accent: '#7a4a1e',
+  journal: JOURNAL,
+  characters: placeholderCharacters('fall-of-avalon', 6),
+  map: MAP,
+  chapters: {
+    main: MAIN_CHAPTER_IDS.map((id) => placeholderChapter(id, 1)),
+    secret: [foreverAutumn],
+  },
+}

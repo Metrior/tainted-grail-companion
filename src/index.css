@@ -1,0 +1,661 @@
+@property --fog-clear {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+}
+
+.flipbook {
+  flex-shrink: 0;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+
+.flipbook .stf__wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 0 !important;
+}
+
+.flip-page {
+  background-color: #f3e8cc;
+  background-image: url('/textures/paper-grain.svg');
+  overflow: hidden;
+}
+
+.flip-page .react-pdf__Page {
+  position: absolute !important;
+  inset: 0;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  background: transparent !important;
+}
+
+.flip-page .react-pdf__Page__canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.flip-page::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.flip-page--left::after {
+  background: linear-gradient(to left, rgba(58, 34, 12, 0.32), rgba(58, 34, 12, 0.08) 4%, rgba(58, 34, 12, 0) 10%);
+}
+
+.flip-page--right::after {
+  background: linear-gradient(to right, rgba(58, 34, 12, 0.32), rgba(58, 34, 12, 0.08) 4%, rgba(58, 34, 12, 0) 10%);
+}
+
+.page-fog {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-color: #c8bea9;
+  background-image: radial-gradient(ellipse at 50% 45%, rgba(246, 240, 226, 0.55), rgba(246, 240, 226, 0) 70%);
+  transition: opacity 0.5s ease;
+}
+
+.page-fog__layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+
+.page-fog__layer--dark {
+  background-image: url('/textures/fog-dark.svg');
+  background-size: 360px 360px;
+  animation: page-fog-drift-dark 26s linear infinite;
+}
+
+.page-fog__layer--light {
+  background-image: url('/textures/fog-light.svg');
+  background-size: 480px 480px;
+  animation: page-fog-drift-light 18s linear infinite;
+}
+
+.page-fog--clear {
+  opacity: 0;
+}
+
+.page-fog--clear .page-fog__layer {
+  animation-play-state: paused;
+}
+
+@keyframes page-fog-drift-light {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 480px 0;
+  }
+}
+
+@keyframes page-fog-drift-dark {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: -360px 360px;
+  }
+}
+
+.book-veil {
+  --veil-sweep: linear-gradient(90deg, transparent 0%, #000 14%, #000 70%, transparent 86%);
+  --veil-fade-y: linear-gradient(180deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+  --veil-fade-x: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
+  position: absolute;
+  inset: -9% -4%;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #b4aa96;
+  -webkit-mask-image: var(--veil-sweep), var(--veil-fade-y), var(--veil-fade-x);
+  mask-image: var(--veil-sweep), var(--veil-fade-y), var(--veil-fade-x);
+  -webkit-mask-size:
+    340% 100%,
+    100% 100%,
+    100% 100%;
+  mask-size:
+    340% 100%,
+    100% 100%,
+    100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position:
+    50% 0,
+    0 0,
+    0 0;
+  mask-position:
+    50% 0,
+    0 0,
+    0 0;
+  -webkit-mask-composite: source-in, source-in;
+  mask-composite: intersect;
+}
+
+.book-veil--covering {
+  animation: veil-in 340ms cubic-bezier(0.3, 0.1, 0.3, 1) forwards;
+}
+
+.book-veil--clearing {
+  animation: veil-out 620ms cubic-bezier(0.5, 0, 0.75, 0.4) forwards;
+}
+
+.book-veil__mist {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+
+.book-veil__mist--dark {
+  background-image: url('/textures/fog-dark.svg');
+  background-size: 360px 360px;
+  animation: veil-rush-dark 1.4s linear infinite;
+}
+
+.book-veil__mist--light {
+  background-image: url('/textures/fog-light.svg');
+  background-size: 480px 480px;
+  animation: veil-rush-light 1s linear infinite;
+}
+
+.book-veil__puff {
+  position: absolute;
+  width: 55%;
+  height: 70%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(244, 239, 226, 0.85), rgba(210, 202, 186, 0.4) 45%, rgba(210, 202, 186, 0) 70%);
+  animation: veil-puff 0.9s linear infinite;
+}
+
+.book-veil__puff--high {
+  top: -10%;
+  animation-delay: -0.2s;
+}
+
+.book-veil__puff--middle {
+  top: 18%;
+  animation-delay: -0.55s;
+  animation-duration: 0.75s;
+}
+
+.book-veil__puff--low {
+  top: 45%;
+  animation-delay: -0.4s;
+  animation-duration: 1.05s;
+}
+
+.book-veil__puff--trailing {
+  top: 30%;
+  height: 90%;
+  animation-delay: -0.8s;
+  animation-duration: 1.2s;
+}
+
+@keyframes veil-in {
+  from {
+    -webkit-mask-position:
+      125% 0,
+      0 0,
+      0 0;
+    mask-position:
+      125% 0,
+      0 0,
+      0 0;
+  }
+  to {
+    -webkit-mask-position:
+      50% 0,
+      0 0,
+      0 0;
+    mask-position:
+      50% 0,
+      0 0,
+      0 0;
+  }
+}
+
+@keyframes veil-out {
+  from {
+    -webkit-mask-position:
+      50% 0,
+      0 0,
+      0 0;
+    mask-position:
+      50% 0,
+      0 0,
+      0 0;
+    opacity: 1;
+  }
+  to {
+    -webkit-mask-position:
+      -45% 0,
+      0 0,
+      0 0;
+    mask-position:
+      -45% 0,
+      0 0,
+      0 0;
+    opacity: 0.7;
+  }
+}
+
+@keyframes veil-rush-light {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 480px 0;
+  }
+}
+
+@keyframes veil-rush-dark {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 360px 0;
+  }
+}
+
+@keyframes veil-puff {
+  from {
+    transform: translateX(-70%);
+  }
+  to {
+    transform: translateX(230%);
+  }
+}
+
+.map-card {
+  position: absolute;
+  transition:
+    transform 0.35s ease,
+    box-shadow 0.6s ease;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.map-card--revealed {
+  z-index: 2;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(46, 26, 12, 0.55),
+    0 8px 18px rgba(30, 16, 6, 0.45);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.map-card--hiding {
+  z-index: 2;
+  border-radius: 6px;
+  box-shadow:
+    0 0 0 1px rgba(46, 26, 12, 0),
+    0 8px 18px rgba(30, 16, 6, 0);
+  transition:
+    transform 0.6s ease,
+    box-shadow 1.4s ease;
+}
+
+.map-card--revealed:hover {
+  transform: translateY(-3px);
+  z-index: 3;
+  box-shadow:
+    0 0 0 1px rgba(46, 26, 12, 0.7),
+    0 0 0 3px rgba(184, 146, 74, 0.65),
+    0 14px 26px rgba(30, 16, 6, 0.5);
+}
+
+.map-card:focus-visible {
+  box-shadow: 0 0 0 3px #b8924a;
+}
+
+.map-card__frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.map-card__face {
+  position: absolute;
+  inset: 0;
+}
+
+.map-card__face--developing {
+  animation: card-develop 1800ms ease-out both;
+}
+
+.map-card__face--fading {
+  animation: card-fade 1700ms ease-in forwards;
+}
+
+.map-card__face--swapping {
+  animation: card-swap 650ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.map-card__menu {
+  position: absolute !important;
+  top: 8px;
+  right: 8px;
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.2s ease !important;
+}
+
+.map-card:hover .map-card__menu,
+.map-card__menu:focus-visible,
+.map-card__menu--open {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .map-card__menu {
+    opacity: 1;
+  }
+}
+
+.fog {
+  --fog-x: 50%;
+  --fog-y: 50%;
+  --fog-light-size: 480px;
+  --fog-dark-size: 360px;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #aaa08c;
+}
+
+.fog__layer {
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+
+.fog__layer--dark {
+  background-image: url('/textures/fog-dark.svg');
+  background-size: var(--fog-dark-size) var(--fog-dark-size);
+  animation: fog-drift-dark 90s linear var(--fog-phase-dark, 0s) infinite;
+}
+
+.fog__layer--light {
+  background-image: url('/textures/fog-light.svg');
+  background-size: var(--fog-light-size) var(--fog-light-size);
+  animation: fog-drift-light 120s linear var(--fog-phase-light, 0s) infinite;
+}
+
+.fog__label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: 'IM Fell English SC', Georgia, serif;
+  font-size: 46px;
+  color: rgba(52, 38, 24, 0.34);
+  text-shadow: 0 1px 0 rgba(255, 252, 240, 0.25);
+  transition:
+    color 0.3s ease,
+    transform 0.3s ease,
+    opacity 0.6s ease;
+}
+
+.map-card--fogged:hover .fog__label {
+  color: rgba(52, 38, 24, 0.62);
+  transform: scale(1.08);
+}
+
+.map-card--fogged:hover .fog__layer--light {
+  filter: brightness(1.08);
+}
+
+.fog__puff {
+  position: absolute;
+  left: calc(var(--fog-x) - 36%);
+  top: calc(var(--fog-y) - 36%);
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(240, 235, 222, 0.95) 0%,
+    rgba(204, 196, 178, 0.6) 38%,
+    rgba(204, 196, 178, 0) 70%
+  );
+  opacity: 0;
+}
+
+.fog--revealing,
+.fog--hiding {
+  -webkit-mask-image: radial-gradient(
+    circle at var(--fog-x) var(--fog-y),
+    transparent calc(var(--fog-clear) - 34%),
+    #000 var(--fog-clear)
+  );
+  mask-image: radial-gradient(
+    circle at var(--fog-x) var(--fog-y),
+    transparent calc(var(--fog-clear) - 34%),
+    #000 var(--fog-clear)
+  );
+}
+
+.fog--revealing {
+  animation: fog-clear 1600ms cubic-bezier(0.5, 0.05, 0.25, 1) forwards;
+}
+
+.fog--hiding {
+  animation: fog-gather 1700ms cubic-bezier(0.33, 0.1, 0.25, 1) forwards;
+}
+
+.fog--revealing .fog__layer--light {
+  animation:
+    fog-drift-light 120s linear var(--fog-phase-light, 0s) infinite,
+    fog-billow 1600ms ease-out forwards;
+}
+
+.fog--revealing .fog__layer--dark {
+  animation:
+    fog-drift-dark 90s linear var(--fog-phase-dark, 0s) infinite,
+    fog-billow 1600ms ease-out forwards;
+}
+
+.fog--hiding .fog__layer--light {
+  animation:
+    fog-drift-light 120s linear var(--fog-phase-light, 0s) infinite,
+    fog-settle 1700ms ease-out forwards;
+}
+
+.fog--hiding .fog__layer--dark {
+  animation:
+    fog-drift-dark 90s linear var(--fog-phase-dark, 0s) infinite,
+    fog-settle 1700ms ease-out forwards;
+}
+
+.fog--revealing .fog__label,
+.fog--hiding .fog__label {
+  opacity: 0;
+}
+
+.fog--revealing .fog__puff {
+  animation: fog-puff 1500ms cubic-bezier(0.15, 0.6, 0.3, 1) var(--puff-delay, 0ms) forwards;
+}
+
+.fog--hiding .fog__puff {
+  animation: fog-puff-in 1500ms cubic-bezier(0.3, 0.4, 0.3, 1) var(--puff-delay, 0ms) both;
+}
+
+@keyframes fog-clear {
+  from {
+    --fog-clear: 0%;
+  }
+  to {
+    --fog-clear: 142%;
+  }
+}
+
+@keyframes fog-gather {
+  from {
+    --fog-clear: 134%;
+  }
+  to {
+    --fog-clear: 0%;
+  }
+}
+
+@keyframes fog-settle {
+  from {
+    transform: scale(1.4) rotate(-6deg);
+    opacity: 0.2;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes fog-puff-in {
+  0% {
+    opacity: 0;
+    transform: translate(var(--puff-dx), var(--puff-dy)) scale(1.8);
+  }
+  45% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+}
+
+@keyframes fog-billow {
+  from {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.45) rotate(6deg);
+    opacity: 0.15;
+  }
+}
+
+@keyframes fog-puff {
+  0% {
+    opacity: 0.95;
+    transform: translate(0, 0) scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--puff-dx), var(--puff-dy)) scale(1.8);
+  }
+}
+
+@keyframes fog-drift-light {
+  from {
+    background-position: calc(var(--fog-ox, 0px) * -1) calc(var(--fog-oy, 0px) * -1);
+  }
+  to {
+    background-position: calc(var(--fog-ox, 0px) * -1 + var(--fog-light-size)) calc(var(--fog-oy, 0px) * -1);
+  }
+}
+
+@keyframes fog-drift-dark {
+  from {
+    background-position: calc(var(--fog-ox, 0px) * -1) calc(var(--fog-oy, 0px) * -1);
+  }
+  to {
+    background-position: calc(var(--fog-ox, 0px) * -1 - var(--fog-dark-size))
+      calc(var(--fog-oy, 0px) * -1 + var(--fog-dark-size));
+  }
+}
+
+@keyframes card-develop {
+  from {
+    filter: sepia(0.95) brightness(0.62) contrast(0.85) blur(2px);
+    transform: scale(1.06);
+  }
+  to {
+    filter: none;
+    transform: none;
+  }
+}
+
+@keyframes card-fade {
+  from {
+    filter: none;
+    transform: none;
+  }
+  to {
+    filter: sepia(0.9) brightness(0.62) contrast(0.85) blur(1.5px);
+    transform: scale(1.04);
+  }
+}
+
+@keyframes secret-chapter-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 2px 6px rgba(46, 26, 12, 0.2),
+      0 0 0 0 rgba(125, 38, 33, 0);
+  }
+  50% {
+    box-shadow:
+      0 2px 6px rgba(46, 26, 12, 0.2),
+      0 0 14px 2px rgba(125, 38, 33, 0.45);
+  }
+}
+
+@keyframes chapter-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes card-swap {
+  from {
+    transform: perspective(900px) rotateY(85deg);
+    filter: brightness(0.6);
+  }
+  to {
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fog__layer--light,
+  .fog__layer--dark {
+    animation-play-state: paused;
+  }
+}
