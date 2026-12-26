@@ -39,6 +39,21 @@ export const useMapProgress = (campaignId: CampaignId) => {
     [setProgress],
   )
 
+  const revealAll = useCallback(
+    (locationIds: string[]) =>
+      setProgress((current) => {
+        const alreadyRevealed = new Set(current.revealed)
+        const newlyRevealed = new Set(locationIds.filter((id) => !alreadyRevealed.has(id)))
+        if (newlyRevealed.size === 0) return current
+        return {
+          ...current,
+          revealed: [...current.revealed, ...newlyRevealed],
+          flipped: (current.flipped ?? []).filter((id) => !newlyRevealed.has(id)),
+        }
+      }),
+    [setProgress],
+  )
+
   const conceal = useCallback(
     (locationId: string) =>
       setProgress((current) => ({ ...current, revealed: without(current.revealed, locationId) })),
@@ -73,5 +88,15 @@ export const useMapProgress = (campaignId: CampaignId) => {
 
   const resetMap = useCallback(() => setProgress(EMPTY_PROGRESS), [setProgress])
 
-  return { revealed, flipped, variants: progress.variants, reveal, conceal, toggleFlip, chooseVariant, resetMap }
+  return {
+    revealed,
+    flipped,
+    variants: progress.variants,
+    reveal,
+    revealAll,
+    conceal,
+    toggleFlip,
+    chooseVariant,
+    resetMap,
+  }
 }

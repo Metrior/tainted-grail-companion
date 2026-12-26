@@ -1,5 +1,6 @@
 import FilterDramaIcon from '@mui/icons-material/FilterDrama'
 import FitScreenIcon from '@mui/icons-material/FitScreen'
+import WbSunnyOutlinedIcon from '@mui/icons-material/WbSunnyOutlined'
 import ZoomInIcon from '@mui/icons-material/ZoomIn'
 import ZoomOutIcon from '@mui/icons-material/ZoomOut'
 import { Divider, IconButton, Paper, Tooltip } from '@mui/material'
@@ -24,9 +25,10 @@ interface MapControlsProps {
   onZoomOut: () => void
   onFit: () => void
   onResetFog: () => void
+  onRevealAll: () => void
 }
 
-export const MapControls = ({ onZoomIn, onZoomOut, onFit, onResetFog }: MapControlsProps) => (
+export const MapControls = ({ onZoomIn, onZoomOut, onFit, onResetFog, onRevealAll }: MapControlsProps) => (
   <Paper
     elevation={6}
     sx={{
@@ -52,6 +54,9 @@ export const MapControls = ({ onZoomIn, onZoomOut, onFit, onResetFog }: MapContr
     <Divider sx={{ my: 0.5 }} />
     <Control title="Cover the whole map in fog" onClick={onResetFog}>
       <FilterDramaIcon />
+    </Control>
+    <Control title="Clear the fog from the whole map" onClick={onRevealAll}>
+      <WbSunnyOutlinedIcon />
     </Control>
   </Paper>
 )

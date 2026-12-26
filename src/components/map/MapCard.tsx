@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type AnimationEvent,
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   type SyntheticEvent,
@@ -23,6 +24,17 @@ type FlipMotion = 'to-back' | 'to-front'
 interface MenuState {
   anchor: MenuAnchor
   open: boolean
+}
+
+export interface FogWave {
+  revealDelay: number
+  hideDelay: number
+  origin: FogOrigin
+}
+
+interface ShownFace {
+  variant: LocationVariant
+  flipped: boolean
 }
 
 const DOUBLE_CLICK_WINDOW_MS = 260
@@ -68,6 +80,7 @@ interface MapCardProps {
   revealed: boolean
   flipped: boolean
   hasJournalPage: boolean
+  wave: FogWave
   left: number
   top: number
   width: number
@@ -87,6 +100,7 @@ export const MapCard = memo(
     revealed,
     flipped,
     hasJournalPage,
+    wave,
     left,
     top,
     width,
@@ -103,8 +117,26 @@ export const MapCard = memo(
     const [menu, setMenu] = useState<MenuState | null>(null)
     const [isSwapping, setIsSwapping] = useState(false)
     const [flipMotion, setFlipMotion] = useState<FlipMotion | null>(null)
+    const [fogDelay, setFogDelay] = useState(0)
+    const [previousRevealed, setPreviousRevealed] = useState(revealed)
+    const [lastRevealedFace, setLastRevealedFace] = useState<ShownFace>({ variant, flipped })
     const clickTimerRef = useRef<number | null>(null)
     const sequenceStartedFoggedRef = useRef(false)
+
+    if (revealed !== previousRevealed) {
+      setPreviousRevealed(revealed)
+      const startedHere = revealed ? phase === 'revealing' : phase === 'hiding'
+      if (!startedHere) {
+        setPhase(revealed ? 'revealing' : 'hiding')
+        setOrigin(wave.origin)
+        setFogDelay(revealed ? wave.revealDelay : wave.hideDelay)
+        if (revealed) setFlipMotion(null)
+      }
+    }
+
+    if (revealed && (lastRevealedFace.variant !== variant || lastRevealedFace.flipped !== flipped)) {
+      setLastRevealedFace({ variant, flipped })
+    }
 
     const closeMenu = () => setMenu((current) => (current ? { ...current, open: false } : current))
 
@@ -123,6 +155,7 @@ export const MapCard = memo(
 
     const startReveal = (fogOrigin: FogOrigin) => {
       setOrigin(fogOrigin)
+      setFogDelay(0)
       setFlipMotion(null)
       setPhase('revealing')
       onReveal(location.id)
@@ -132,6 +165,7 @@ export const MapCard = memo(
       cancelPendingClick()
       closeMenu()
       setOrigin(fogOrigin)
+      setFogDelay(0)
       setPhase('hiding')
       onConceal(location.id)
     }
@@ -201,6 +235,7 @@ export const MapCard = memo(
     }
 
     const hasReplacements = location.variants.length > 1
+    const shownFace = revealed ? { variant, flipped } : lastRevealedFace
     const showFace = revealed || phase === 'hiding'
     const fogMode: FogMode | null =
       phase === 'revealing' ? 'revealing' : phase === 'hiding' ? 'hiding' : revealed ? null : 'covered'
@@ -215,7 +250,7 @@ export const MapCard = memo(
     const visualState = phase === 'hiding' ? 'hiding' : revealed ? 'revealed' : 'fogged'
     const flipperClasses = [
       'map-card__flipper',
-      flipped && 'map-card__flipper--flipped',
+      shownFace.flipped && 'map-card__flipper--flipped',
       flipMotion && `map-card__flipper--${flipMotion}`,
     ]
       .filter(Boolean)
@@ -225,7 +260,7 @@ export const MapCard = memo(
       <>
         <div
           className={`map-card map-card--${visualState}${flipMotion ? ' map-card--flipping' : ''}`}
-          style={{ left, top, width, height }}
+          style={{ left, top, width, height, '--fog-delay': `${fogDelay}ms` } as CSSProperties}
           role="button"
           tabIndex={0}
           aria-label={revealed ? `${variant.number} ${variant.name}` : `Unexplored location ${location.id}`}
@@ -238,11 +273,11 @@ export const MapCard = memo(
               {SIDES.map((side) => (
                 <div key={side} className={`map-card__side map-card__side--${side}`}>
                   <div
-                    key={variant.id}
+                    key={shownFace.variant.id}
                     className={`map-card__art ${artAnimation}`}
                     onAnimationEnd={side === 'front' ? handleArtAnimationEnd : undefined}
                   >
-                    <LocationFace variant={variant} cardsPdf={cardsPdf} width={width} side={side} />
+                    <LocationFace variant={shownFace.variant} cardsPdf={cardsPdf} width={width} side={side} />
                   </div>
                 </div>
               ))}

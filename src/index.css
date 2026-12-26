@@ -381,7 +381,7 @@ img {
   box-shadow:
     0 0 0 1px rgba(46, 26, 12, 0),
     0 8px 18px rgba(30, 16, 6, 0);
-  transition: box-shadow 1.4s ease;
+  transition: box-shadow 1.4s ease var(--fog-delay, 0ms);
 }
 
 .map-card__art {
@@ -390,11 +390,11 @@ img {
 }
 
 .map-card__art--developing {
-  animation: card-develop 1800ms ease-out both;
+  animation: card-develop 1800ms ease-out var(--fog-delay, 0ms) both;
 }
 
 .map-card__art--fading {
-  animation: card-fade 1700ms ease-in forwards;
+  animation: card-fade 1700ms ease-in var(--fog-delay, 0ms) both;
 }
 
 .map-card__art--swapping {
@@ -515,35 +515,35 @@ img {
 }
 
 .fog--revealing {
-  animation: fog-clear 1600ms cubic-bezier(0.5, 0.05, 0.25, 1) forwards;
+  animation: fog-clear 1600ms cubic-bezier(0.5, 0.05, 0.25, 1) var(--fog-delay, 0ms) both;
 }
 
 .fog--hiding {
-  animation: fog-gather 1700ms cubic-bezier(0.33, 0.1, 0.25, 1) forwards;
+  animation: fog-gather 1700ms cubic-bezier(0.33, 0.1, 0.25, 1) var(--fog-delay, 0ms) both;
 }
 
 .fog--revealing .fog__layer--light {
   animation:
     fog-drift-light 120s linear var(--fog-phase-light, 0s) infinite,
-    fog-billow 1600ms ease-out forwards;
+    fog-billow 1600ms ease-out var(--fog-delay, 0ms) both;
 }
 
 .fog--revealing .fog__layer--dark {
   animation:
     fog-drift-dark 90s linear var(--fog-phase-dark, 0s) infinite,
-    fog-billow 1600ms ease-out forwards;
+    fog-billow 1600ms ease-out var(--fog-delay, 0ms) both;
 }
 
 .fog--hiding .fog__layer--light {
   animation:
     fog-drift-light 120s linear var(--fog-phase-light, 0s) infinite,
-    fog-settle 1700ms ease-out forwards;
+    fog-settle 1700ms ease-out var(--fog-delay, 0ms) both;
 }
 
 .fog--hiding .fog__layer--dark {
   animation:
     fog-drift-dark 90s linear var(--fog-phase-dark, 0s) infinite,
-    fog-settle 1700ms ease-out forwards;
+    fog-settle 1700ms ease-out var(--fog-delay, 0ms) both;
 }
 
 .fog--revealing .fog__label,
@@ -552,11 +552,11 @@ img {
 }
 
 .fog--revealing .fog__puff {
-  animation: fog-puff 1500ms cubic-bezier(0.15, 0.6, 0.3, 1) var(--puff-delay, 0ms) forwards;
+  animation: fog-puff 1500ms cubic-bezier(0.15, 0.6, 0.3, 1) calc(var(--puff-delay, 0ms) + var(--fog-delay, 0ms)) both;
 }
 
 .fog--hiding .fog__puff {
-  animation: fog-puff-in 1500ms cubic-bezier(0.3, 0.4, 0.3, 1) var(--puff-delay, 0ms) both;
+  animation: fog-puff-in 1500ms cubic-bezier(0.3, 0.4, 0.3, 1) calc(var(--puff-delay, 0ms) + var(--fog-delay, 0ms)) both;
 }
 
 @keyframes fog-clear {
