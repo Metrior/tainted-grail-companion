@@ -1,13 +1,12 @@
+import { bookOfMemoriesFrom, ECHOES_OF_LEGENDS } from './bookOfMemories'
 import { verseRangeEntries } from './journal'
 import { MAP_CARD_HEIGHT, MAP_CARD_WIDTH } from './mapCards'
-import { createLocationFactory, gridLayout, locationEntries } from './locationData'
-import { placeholderCharacters } from './placeholder'
+import { createLocationFactory, locationEntries, placedLayout } from './locationData'
 import type { Campaign, CampaignJournal, CampaignMap, VerseRange } from './types'
 import { assetUrl } from '../utils/assetUrl'
 
-const MAP_COLUMNS = 8
-
 const LOCATION_PAGES: Record<string, number> = {
+  301: 12,
   305: 14,
   310: 16,
   311: 18,
@@ -76,6 +75,7 @@ const LOCATION_PAGES: Record<string, number> = {
 }
 
 const LOCATION_NAMES: Record<string, string> = {
+  301: 'Eye of the Storm',
   305: 'Mouth of Tuathan',
   310: 'Redwood Windfall',
   311: 'Last Outpost',
@@ -141,11 +141,89 @@ const LOCATION_NAMES: Record<string, string> = {
   390: 'Fall of Avalon',
   395: 'Corbenic',
   398: 'Resplendent Tuathan',
+  399: 'The End and the Beginning',
 }
 
 const ALTERNATIVES: Record<string, string[]> = {
+  301: ['314'],
+  310: ['311'],
+  321: ['322'],
+  323: ['329'],
+  325: ['326'],
+  330: ['335'],
+  340: ['342'],
+  347: ['350'],
+  348: ['349'],
+  351: ['354'],
+  356: ['359'],
+  357: ['358'],
+  365: ['366'],
   380: ['385', '387', '389'],
 }
+
+const SET_ASIDE_ROW = 7.4
+
+const POSITIONS: Record<string, readonly [number, number]> = {
+  327: [8, 0],
+  336: [10, 0],
+  305: [6, 1],
+  328: [7, 1],
+  337: [8, 1],
+  343: [9, 1],
+  352: [10, 1],
+  341: [11, 1],
+  395: [12, 1],
+  331: [6, 2],
+  330: [7, 2],
+  340: [8, 2],
+  344: [9, 2],
+  353: [10, 2],
+  355: [11, 2],
+  310: [0, 3],
+  312: [1, 3],
+  339: [6, 3],
+  345: [7, 3],
+  357: [8, 3],
+  372: [10, 3],
+  361: [11, 3],
+  356: [12, 3],
+  313: [0, 4],
+  301: [1, 4],
+  316: [2, 4],
+  319: [3, 4],
+  320: [4, 4],
+  338: [5, 4],
+  346: [6, 4],
+  365: [8, 4],
+  375: [9, 4],
+  380: [10, 4],
+  371: [11, 4],
+  360: [12, 4],
+  315: [1, 5],
+  317: [2, 5],
+  318: [3, 5],
+  321: [5, 5],
+  323: [6, 5],
+  347: [7, 5],
+  351: [8, 5],
+  367: [9, 5],
+  370: [10, 5],
+  324: [6, 6],
+  325: [7, 6],
+  348: [8, 6],
+  334: [9, 6],
+  390: [0, SET_ASIDE_ROW],
+  398: [1, SET_ASIDE_ROW],
+  399: [2, SET_ASIDE_ROW],
+}
+
+const NUMBERS_WITHOUT_CARD_SCANS = new Set(['390'])
+
+const NUMBERS_WITH_CARD_BACKS = new Set(
+  [...Object.keys(POSITIONS), ...Object.values(ALTERNATIVES).flat()].filter(
+    (number) => !NUMBERS_WITHOUT_CARD_SCANS.has(number),
+  ),
+)
 
 const SECRET_VERSES: VerseRange[] = [
   { from: 1, to: 10, page: 151 },
@@ -198,7 +276,7 @@ const SECRET_VERSES: VerseRange[] = [
   { from: 901, to: 901, page: 199 },
 ]
 
-const location = createLocationFactory('age-of-legends', LOCATION_NAMES, LOCATION_PAGES)
+const location = createLocationFactory('age-of-legends', LOCATION_NAMES, LOCATION_PAGES, NUMBERS_WITH_CARD_BACKS)
 
 const JOURNAL: CampaignJournal = {
   file: assetUrl('campaigns/age-of-legends/journal.pdf'),
@@ -216,7 +294,7 @@ const JOURNAL: CampaignJournal = {
     },
     locations: {
       startPage: 12,
-      entries: [{ label: 'Eye of the Storm', page: 12 }, ...locationEntries(LOCATION_PAGES)],
+      entries: locationEntries(LOCATION_PAGES),
     },
     bos: {
       startPage: 148,
@@ -229,7 +307,7 @@ const JOURNAL: CampaignJournal = {
 const MAP: CampaignMap = {
   cardWidth: MAP_CARD_WIDTH,
   cardHeight: MAP_CARD_HEIGHT,
-  locations: gridLayout(Object.keys(LOCATION_PAGES), MAP_COLUMNS, ALTERNATIVES, location),
+  locations: placedLayout(POSITIONS, ALTERNATIVES, location),
 }
 
 export const ageOfLegends: Campaign = {
@@ -241,6 +319,6 @@ export const ageOfLegends: Campaign = {
   cover: assetUrl('images/covers/age-of-legends-last-knight.jpg'),
   accent: '#6b5a2a',
   journal: JOURNAL,
-  characters: placeholderCharacters('age-of-legends', 4),
+  characters: bookOfMemoriesFrom(ECHOES_OF_LEGENDS),
   map: MAP,
 }

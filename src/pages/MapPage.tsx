@@ -70,7 +70,9 @@ const MapLegend = ({ explored, total }: MapLegendProps) => (
     >
       <li>Click the fog to explore a location</li>
       <li>Click a location to hide it again</li>
-      <li>Double-click a location to open its journal page</li>
+      <li>Double-click a location to flip the card</li>
+      <li>Hover a location and press Open to read its journal page</li>
+      <li>Right-click a location for more options</li>
     </Box>
   </Paper>
 )
@@ -78,7 +80,9 @@ const MapLegend = ({ explored, total }: MapLegendProps) => (
 export const MapPage = () => {
   const campaign = useActiveCampaign()
   const navigate = useNavigate()
-  const { revealed, variants, reveal, conceal, chooseVariant, resetMap } = useMapProgress(campaign.id)
+  const { revealed, flipped, variants, reveal, conceal, toggleFlip, chooseVariant, resetMap } = useMapProgress(
+    campaign.id,
+  )
   const cardsState = usePdfDocument(campaign.map.cardsFile)
   const cardsPdf = cardsState.status === 'ready' ? cardsState.pdf : null
   const [isResetDialogOpen, setIsResetDialogOpen] = useState(false)
@@ -137,7 +141,7 @@ export const MapPage = () => {
         limitToBounds={false}
         onInit={fitOnInit}
         doubleClick={{ disabled: true }}
-        panning={{ suppressClickAfterPan: true }}
+        panning={{ suppressClickAfterPan: true, allowRightClickPan: false }}
         wheel={{ disabled: true }}
       >
         {({ fitToView }) => (
@@ -170,6 +174,7 @@ export const MapPage = () => {
                       location={location}
                       variant={variant}
                       revealed={revealed.has(location.id)}
+                      flipped={flipped.has(location.id)}
                       hasJournalPage={resolveLocationPage(campaign, location, variant) !== null}
                       left={board.leftOf(location)}
                       top={board.topOf(location)}
@@ -178,6 +183,7 @@ export const MapPage = () => {
                       cardsPdf={cardsPdf}
                       onReveal={reveal}
                       onConceal={conceal}
+                      onToggleFlip={toggleFlip}
                       onOpenJournal={openJournal}
                       onChooseVariant={chooseVariant}
                     />

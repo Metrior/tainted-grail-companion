@@ -1,8 +1,8 @@
+import { bookOfMemoriesFrom, ECHOES_OF_THE_FALL } from './bookOfMemories'
 import { placeholderChapter } from './chapters'
 import { MAP_CARD_HEIGHT, MAP_CARD_WIDTH } from './mapCards'
 import { verseRangeEntries } from './journal'
 import { createLocationFactory, gridLayout, locationEntries } from './locationData'
-import { placeholderCharacters } from './placeholder'
 import type { Campaign, CampaignJournal, CampaignMap, ChapterCard, SecretChapter, VerseRange } from './types'
 import { assetUrl } from '../utils/assetUrl'
 
@@ -257,7 +257,7 @@ export const fallOfAvalon: Campaign = {
   cover: assetUrl('images/covers/fall-of-avalon.jpg'),
   accent: '#7a4a1e',
   journal: JOURNAL,
-  characters: placeholderCharacters('fall-of-avalon', 6),
+  characters: bookOfMemoriesFrom(ECHOES_OF_THE_FALL),
   map: MAP,
   chapters: {
     main: MAIN_CHAPTER_IDS.map((id) => placeholderChapter(id, 1)),

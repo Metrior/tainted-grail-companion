@@ -292,9 +292,7 @@ img {
 
 .map-card {
   position: absolute;
-  transition:
-    transform 0.35s ease,
-    box-shadow 0.6s ease;
+  transition: transform 0.35s ease;
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -302,35 +300,27 @@ img {
   outline: none;
 }
 
-.map-card--revealed {
-  z-index: 2;
-  border-radius: 6px;
-  box-shadow:
-    0 0 0 1px rgba(46, 26, 12, 0.55),
-    0 8px 18px rgba(30, 16, 6, 0.45);
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease;
-}
-
+.map-card--revealed,
 .map-card--hiding {
   z-index: 2;
   border-radius: 6px;
-  box-shadow:
-    0 0 0 1px rgba(46, 26, 12, 0),
-    0 8px 18px rgba(30, 16, 6, 0);
-  transition:
-    transform 0.6s ease,
-    box-shadow 1.4s ease;
+}
+
+.map-card--revealed {
+  transition: transform 0.25s ease;
+}
+
+.map-card--hiding {
+  transition: transform 0.6s ease;
 }
 
 .map-card--revealed:hover {
   transform: translateY(-3px);
   z-index: 3;
-  box-shadow:
-    0 0 0 1px rgba(46, 26, 12, 0.7),
-    0 0 0 3px rgba(184, 146, 74, 0.65),
-    0 14px 26px rgba(30, 16, 6, 0.5);
+}
+
+.map-card--flipping {
+  z-index: 4;
 }
 
 .map-card:focus-visible {
@@ -344,42 +334,100 @@ img {
   border-radius: inherit;
 }
 
-.map-card__face {
+.map-card__flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: perspective(1100px) rotateY(0deg);
+}
+
+.map-card__flipper--flipped {
+  transform: perspective(1100px) rotateY(180deg);
+}
+
+.map-card__flipper--to-back {
+  animation: card-flip-to-back 760ms both;
+}
+
+.map-card__flipper--to-front {
+  animation: card-flip-to-front 760ms both;
+}
+
+.map-card__side {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow:
+    0 0 0 1px rgba(46, 26, 12, 0.55),
+    0 8px 18px rgba(30, 16, 6, 0.45);
+  transition: box-shadow 0.25s ease;
+}
+
+.map-card__side--back {
+  transform: rotateY(180deg);
+}
+
+.map-card--revealed:hover .map-card__side {
+  box-shadow:
+    0 0 0 1px rgba(46, 26, 12, 0.7),
+    0 0 0 3px rgba(184, 146, 74, 0.65),
+    0 14px 26px rgba(30, 16, 6, 0.5);
+}
+
+.map-card--hiding .map-card__side {
+  box-shadow:
+    0 0 0 1px rgba(46, 26, 12, 0),
+    0 8px 18px rgba(30, 16, 6, 0);
+  transition: box-shadow 1.4s ease;
+}
+
+.map-card__art {
   position: absolute;
   inset: 0;
 }
 
-.map-card__face--developing {
+.map-card__art--developing {
   animation: card-develop 1800ms ease-out both;
 }
 
-.map-card__face--fading {
+.map-card__art--fading {
   animation: card-fade 1700ms ease-in forwards;
 }
 
-.map-card__face--swapping {
+.map-card__art--swapping {
   animation: card-swap 650ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
-.map-card__menu {
-  position: absolute !important;
+.map-card__actions {
+  position: absolute;
   top: 8px;
   right: 8px;
   z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 4px;
   opacity: 0;
-  transition: opacity 0.2s ease !important;
+  transition: opacity 0.2s ease;
 }
 
-.map-card:hover .map-card__menu,
-.map-card__menu:focus-visible,
-.map-card__menu--open {
+.map-card:hover .map-card__actions,
+.map-card__actions:focus-within,
+.map-card__actions--open {
   opacity: 1;
 }
 
 @media (hover: none) {
-  .map-card__menu {
+  .map-card__actions {
     opacity: 1;
   }
+}
+
+.map-card.map-card--flipping .map-card__actions {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .fog {
@@ -642,6 +690,34 @@ img {
   }
 }
 
+@keyframes card-flip-to-back {
+  0% {
+    transform: perspective(1100px) rotateY(0deg) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.55);
+  }
+  50% {
+    transform: perspective(1100px) rotateY(90deg) scale(1.09);
+    animation-timing-function: cubic-bezier(0.25, 0.45, 0.55, 1);
+  }
+  100% {
+    transform: perspective(1100px) rotateY(180deg) scale(1);
+  }
+}
+
+@keyframes card-flip-to-front {
+  0% {
+    transform: perspective(1100px) rotateY(180deg) scale(1);
+    animation-timing-function: cubic-bezier(0.45, 0, 0.75, 0.55);
+  }
+  50% {
+    transform: perspective(1100px) rotateY(90deg) scale(1.09);
+    animation-timing-function: cubic-bezier(0.25, 0.45, 0.55, 1);
+  }
+  100% {
+    transform: perspective(1100px) rotateY(0deg) scale(1);
+  }
+}
+
 @keyframes card-swap {
   from {
     transform: perspective(900px) rotateY(85deg);
@@ -657,5 +733,10 @@ img {
   .fog__layer--light,
   .fog__layer--dark {
     animation-play-state: paused;
+  }
+
+  .map-card__flipper--to-back,
+  .map-card__flipper--to-front {
+    animation-duration: 1ms;
   }
 }

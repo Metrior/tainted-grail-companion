@@ -1,7 +1,7 @@
+import { bookOfMemoriesFrom, ECHOES_OF_THE_END } from './bookOfMemories'
 import { verseRangeEntries } from './journal'
 import { MAP_CARD_HEIGHT, MAP_CARD_WIDTH } from './mapCards'
 import { createLocationFactory, gridLayout, locationEntries } from './locationData'
-import { placeholderCharacters } from './placeholder'
 import type { Campaign, CampaignJournal, CampaignMap, VerseRange } from './types'
 import { assetUrl } from '../utils/assetUrl'
 
@@ -262,6 +262,6 @@ export const lastKnight: Campaign = {
   cover: assetUrl('images/covers/age-of-legends-last-knight.jpg'),
   accent: '#3d4a5c',
   journal: JOURNAL,
-  characters: placeholderCharacters('last-knight', 4),
+  characters: bookOfMemoriesFrom(ECHOES_OF_THE_END),
   map: MAP,
 }

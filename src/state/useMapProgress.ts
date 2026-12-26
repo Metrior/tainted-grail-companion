@@ -6,12 +6,18 @@ import { isRecord, isStringArray, isStringRecord } from '../utils/storedValueGua
 interface MapProgress {
   revealed: string[]
   variants: Record<string, string>
+  flipped?: string[]
 }
 
-const EMPTY_PROGRESS: MapProgress = { revealed: [], variants: {} }
+const EMPTY_PROGRESS: MapProgress = { revealed: [], variants: {}, flipped: [] }
 
 const isMapProgress = (value: unknown): value is MapProgress =>
-  isRecord(value) && isStringArray(value.revealed) && isStringRecord(value.variants)
+  isRecord(value) &&
+  isStringArray(value.revealed) &&
+  isStringRecord(value.variants) &&
+  (value.flipped === undefined || isStringArray(value.flipped))
+
+const without = (ids: string[] | undefined, locationId: string) => (ids ?? []).filter((id) => id !== locationId)
 
 export const useMapProgress = (campaignId: CampaignId) => {
   const [progress, setProgress] = useStoredState<MapProgress>(
@@ -21,20 +27,33 @@ export const useMapProgress = (campaignId: CampaignId) => {
   )
 
   const revealed = useMemo(() => new Set(progress.revealed), [progress.revealed])
+  const flipped = useMemo(() => new Set(progress.flipped ?? []), [progress.flipped])
 
   const reveal = useCallback(
     (locationId: string) =>
       setProgress((current) =>
         current.revealed.includes(locationId)
           ? current
-          : { ...current, revealed: [...current.revealed, locationId] },
+          : { ...current, revealed: [...current.revealed, locationId], flipped: without(current.flipped, locationId) },
       ),
     [setProgress],
   )
 
   const conceal = useCallback(
     (locationId: string) =>
-      setProgress((current) => ({ ...current, revealed: current.revealed.filter((id) => id !== locationId) })),
+      setProgress((current) => ({ ...current, revealed: without(current.revealed, locationId) })),
+    [setProgress],
+  )
+
+  const toggleFlip = useCallback(
+    (locationId: string) =>
+      setProgress((current) => {
+        const flippedIds = current.flipped ?? []
+        return {
+          ...current,
+          flipped: flippedIds.includes(locationId) ? without(flippedIds, locationId) : [...flippedIds, locationId],
+        }
+      }),
     [setProgress],
   )
 
@@ -54,5 +73,5 @@ export const useMapProgress = (campaignId: CampaignId) => {
 
   const resetMap = useCallback(() => setProgress(EMPTY_PROGRESS), [setProgress])
 
-  return { revealed, variants: progress.variants, reveal, conceal, chooseVariant, resetMap }
+  return { revealed, flipped, variants: progress.variants, reveal, conceal, toggleFlip, chooseVariant, resetMap }
 }

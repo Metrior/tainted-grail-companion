@@ -46,6 +46,7 @@ export interface LocationVariant {
   number: string
   name: string
   image?: string
+  backImage?: string
   cardPage?: number
   journalPage?: number
 }

@@ -1,3 +1,4 @@
+import { bookOfMemoriesFrom, ECHOES_FROM_BEYOND_TIME } from './bookOfMemories'
 import { placeholderChapter } from './chapters'
 import { MAP_CARD_HEIGHT, MAP_CARD_WIDTH } from './mapCards'
 import { verseRangeEntries } from './journal'
@@ -171,11 +172,7 @@ export const redDeath: Campaign = {
     },
     secretVerses: SECRET_VERSES,
   },
-  characters: {
-    file: assetUrl('campaigns/red-death/characters.pdf'),
-    startPage: 1,
-    entries: [],
-  },
+  characters: bookOfMemoriesFrom(ECHOES_FROM_BEYOND_TIME),
   chapters: {
     main: CHAPTER_PARTS.map(([id, parts]) => placeholderChapter(id, parts)),
     secret: [],
